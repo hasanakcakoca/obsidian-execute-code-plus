@@ -32,11 +32,10 @@ export default abstract class ReplExecutor extends AsyncExecutor {
 		// {env: process.env} is used to ensure that the environment variables are passed to the REPL.
         this.process = spawn(path, args, {env: {...process.env, PYTHONUNBUFFERED: "1"}});
 
-        this.process.on("close", () => {
-            this.emit("close");
-            new Notice("Runtime exited");
-            this.process = null;
-        });
+        // 'exit' fires when the process dies; 'close' only after all its stdio pipes are closed,
+        // which may never happen if a grandchild keeps them open. Handle whichever comes first.
+        this.process.on("exit", () => this.onRuntimeGone());
+        this.process.on("close", () => this.onRuntimeGone());
         this.process.on("error", (err: any) => {
             this.notifyError(settings.pythonPath, args.join(" "), "", err, undefined, "Error launching process: " + err);
             this.stop();
@@ -119,17 +118,22 @@ Timed out after ${timeoutMs / 1000} s. The runtime was stopped.
         });
     }
     
+    private runtimeGone = false;
+
+    /** Idempotent: announces that the runtime is gone, so queued jobs and the UI can finish. */
+    private onRuntimeGone() {
+        if (this.runtimeGone) return;
+        this.runtimeGone = true;
+        this.process = null;
+        this.emit("close");
+        new Notice("Runtime exited");
+    }
+
     stop(): Promise<void> {
-        return new Promise((resolve, _reject) => {
-            const proc = this.process;
-            if (!proc) return resolve();
-
-            proc.on("close", () => {
-                resolve();
-            });
-
-            killWithChildren(proc.pid);
-            this.process = null;
-        });
+        const proc = this.process;
+        if (proc) killWithChildren(proc.pid);
+        // Do not wait for the 'close' event, it may never come. The process tree is already killed.
+        this.onRuntimeGone();
+        return Promise.resolve();
     }
 }

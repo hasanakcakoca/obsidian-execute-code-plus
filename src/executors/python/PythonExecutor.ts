@@ -8,6 +8,9 @@ import wrapPython, {PLT_DEFAULT_BACKEND_PY_VAR} from "./wrapPython";
 export default class PythonExecutor extends ReplExecutor {
 	removePrompts(output: string, source: "stdout" | "stderr"): string {
 		if(source == "stderr") {
+			// Prompts arrive in arbitrary chunks (">>> >>>", " ... ... ", ">>>"). A chunk that holds nothing but
+			// prompts and whitespace is dropped entirely, otherwise the leftover opens the input box.
+			if (/^(\s*(>>>|\.\.\.))+\s*$/.test(output)) return "";
 			return output.replace(/(^((\.\.\.|>>>) )+)|(((\.\.\.|>>>) )+$)/g, "");
 		} else {
 			return output;
