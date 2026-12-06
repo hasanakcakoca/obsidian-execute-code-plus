@@ -14,7 +14,8 @@ export default class FileAppender {
         try {
             this.codeBlockRange = this.getRangeOfCodeBlock(blockElem);
         } catch (e) {
-            console.error("Error finding code block range: Probably because of 'run-' prefix");
+            // Only needed for the "persistent output" feature; not an error for everyone else.
+            console.debug("Execute Code Plus: could not find code block range (persistent output unavailable for this block).");
             this.codeBlockRange = null
         }
     }
