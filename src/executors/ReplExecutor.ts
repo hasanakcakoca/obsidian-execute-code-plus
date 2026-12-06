@@ -70,6 +70,10 @@ export default abstract class ReplExecutor extends AsyncExecutor {
 
             outputter.clear();
 
+            // Clicking the spinner stops the whole runtime (kills the process tree).
+            // Set after clear(), because clear() must not kill the runtime on re-runs.
+            outputter.stopHandler = () => { void this.stop(); };
+
             outputter.on("data", (data: string) => {
                 this.process.stdin.write(data);
             });
@@ -83,6 +87,7 @@ export default abstract class ReplExecutor extends AsyncExecutor {
                     this.process.stdout.removeListener("data", writeToStdout)
                     this.process.stderr.removeListener("data", writeToStderr);
                     this.process.removeListener("close", resolve);
+                    outputter.stopHandler = undefined;
                     outputter.write(str);
 
                     resolve();
@@ -97,7 +102,7 @@ export default abstract class ReplExecutor extends AsyncExecutor {
                 );
             }
 
-            this.process.on("close", resolve);
+            this.process.on("close", () => { outputter.stopHandler = undefined; resolve(); });
 
             this.process.stdout.on("data", writeToStdout);
             this.process.stderr.on("data", writeToStderr);
@@ -106,11 +111,14 @@ export default abstract class ReplExecutor extends AsyncExecutor {
     
     stop(): Promise<void> {
         return new Promise((resolve, _reject) => {
-            this.process.on("close", () => {
+            const proc = this.process;
+            if (!proc) return resolve();
+
+            proc.on("close", () => {
                 resolve();
-            });            
-            
-            killWithChildren(this.process.pid);
+            });
+
+            killWithChildren(proc.pid);
             this.process = null;
         });
     }

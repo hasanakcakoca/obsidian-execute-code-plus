@@ -1,3 +1,5 @@
+> **Execute Code Plus** is a personal fork of [twibiral/obsidian-execute-code](https://github.com/twibiral/obsidian-execute-code) (MIT). Goal: reliable stopping of running code blocks on Windows. Original author: twibiral.
+
 # Obsidian Execute Code Plugin
 <div align='right'>
 

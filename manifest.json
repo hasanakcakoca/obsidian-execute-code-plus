@@ -1,10 +1,10 @@
 {
-	"id": "execute-code",
-	"name": "Execute Code",
-	"version": "2.1.2",
+	"id": "execute-code-plus",
+	"name": "Execute Code Plus",
+	"version": "0.1.0",
 	"minAppVersion": "1.7.2",
 	"description": "Allows you to execute code snippets within a note. Support C, C++, Python, R, JavaScript, TypeScript, LaTeX, SQL, and many more.",
-	"author": "twibiral",
+	"author": "twibiral (fork: Execute Code Plus)",
 	"authorUrl": "https://www.github.com/twibiral",
 	"isDesktopOnly": true
 }
