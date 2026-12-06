@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 
+## [Unreleased]
+
+
 ## [0.1.0] - Execute Code Plus (fork of Execute Code 2.1.2)
 ### Fixed
 - Clicking the spinner of a running block now stops it (Notebook Mode); the whole process tree is killed on Windows.
