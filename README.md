@@ -1,11 +1,59 @@
-> **Execute Code Plus** is a personal fork of [twibiral/obsidian-execute-code](https://github.com/twibiral/obsidian-execute-code) (MIT). Goal: reliable stopping of running code blocks on Windows. Original author: twibiral.
+# Execute Code Plus
 
-# Obsidian Execute Code Plugin
+**Execute Code Plus** is a fork of [Execute Code](https://github.com/twibiral/obsidian-execute-code) by [twibiral](https://github.com/twibiral) (MIT license). It adds the missing pieces for **reliably stopping and monitoring running code blocks**, especially on Windows. Everything else works as in the original plugin; the full original documentation follows below.
+
+### What is different
+
+| | Execute Code | Execute Code Plus |
+|---|---|---|
+| Stop a running block | Spinner tooltip says "click to stop", but in Notebook Mode the click did nothing | Clicking the spinner stops the block and kills the whole process tree |
+| Windows process cleanup | Non-interactive mode killed only the direct child process | The whole process tree is killed (`taskkill /T /F`) |
+| Block stuck as "running" | Possible after a failed or interrupted run | The running state is always left, also on errors |
+| Python output | Subject to Python's pipe buffering | Python is started unbuffered (`PYTHONUNBUFFERED=1`) so `print` output streams live |
+| Runtime manager view | Could throw errors that prevented code from running | Fixed |
+| Python time limit | - | Optional setting *Python timeout (seconds)*, `0` = off |
+
+### Install
+
+The plugin id is `execute-code-plus`, so it can live next to the original plugin. **Disable the original "Execute Code" first**, otherwise every block gets two run buttons.
+
+**Manual**
+
+1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/hasanakcakoca/obsidian-execute-code-plus/releases/latest).
+2. Put them in `<your vault>/.obsidian/plugins/execute-code-plus/`.
+3. Reload Obsidian and enable *Execute Code Plus* under Settings > Community plugins.
+
+**With [BRAT](https://github.com/TfTHacker/obsidian42-brat)** (installs and auto-updates from GitHub releases)
+
+1. Install and enable BRAT from the community plugins.
+2. Run *BRAT: Add a beta plugin for testing* and enter `hasanakcakoca/obsidian-execute-code-plus`.
+
+Your settings of the original plugin live in its `data.json`; copy it into the new plugin folder to keep them.
+
+### Develop
+
+```
+npm install
+npm run build        # compile main.js
+npm run deploy       # build and copy into the vault (set VAULT to override the path)
+npm run release -- patch --dry-run   # check a release; drop --dry-run to publish
+```
+
+Changes go under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md); the release script turns them into the release notes.
+
+### Credits
+
+All the work on the plugin itself is by [twibiral](https://github.com/twibiral/obsidian-execute-code) and its [contributors](#contributors-). If you like the plugin, please support the original author (links below). Bugs that also exist in the original plugin are best reported upstream too.
+
+---
+
+# Execute Code (original documentation)
+
 <div align='right'>
 
-![Obsidian Downloads](https://img.shields.io/badge/dynamic/json?color=8572db&labelColor=1e1e1e&label=Downloads&query=$['execute-code'].downloads&url=https://raw.githubusercontent.com/obsidianmd/obsidian-releases/master/community-plugin-stats.json) 
-![GitHub package.json version](https://img.shields.io/github/package-json/version/twibiral/obsidian-execute-code?color=8572db&labelColor=1e1e1e&label=Current%20Version) 
-![GitHub Release Date](https://img.shields.io/github/release-date/twibiral/obsidian-execute-code?color=8572db&labelColor=1e1e1e&label=Latest%20Release)
+![GitHub Release](https://img.shields.io/github/v/release/hasanakcakoca/obsidian-execute-code-plus?color=8572db&labelColor=1e1e1e&label=Release) 
+![License](https://img.shields.io/github/license/hasanakcakoca/obsidian-execute-code-plus?color=8572db&labelColor=1e1e1e) 
+![GitHub Release Date](https://img.shields.io/github/release-date/hasanakcakoca/obsidian-execute-code-plus?color=8572db&labelColor=1e1e1e&label=Latest%20Release)
 
 </div>
 
@@ -35,7 +83,7 @@ Take a look at the [changelog](CHANGELOG.md) to see what has changed in recent v
 <br>
 <div align='center'>
 
-If you like this plugin and use it a lot, please consider supporting me in continuing the development of this plugin. You can also sponsor a new feature or language integration directly, if you want to speed up the development for a specific feature you need.
+If you like this plugin and use it a lot, please consider supporting the **original author** in continuing its development. You can also sponsor a new feature or language integration directly.
 
 [![GitHub Sponsors](https://img.shields.io/badge/sponsor-30363D?style=for-the-badge&logo=GitHub-Sponsors&logoColor=white)](https://github.com/sponsors/twibiral)   [![Buy me a coffee](https://img.shields.io/badge/Buy_Me_A_Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/timwibiral)
 
@@ -822,6 +870,8 @@ Now it works, great! Feel free to read or skim through the text above to learn m
 
 ## Installation 💾
 
+> **Execute Code Plus:** see [Install](#install) at the top of this page. The steps below install the original plugin from the community plugin list.
+
 In your vault go to Settings > Community plugins > Browse and search for "Execute Code". Select the plugin, install it and activate it.
 
 or
@@ -855,7 +905,7 @@ Do not execute code from sources you don't know or code you don't understand. Ex
 
 ## Contribution 🤝
 
-All contributions are welcome. Just create a merge request or email me: contact(at)tim-wibiral.de
+Issues and pull requests are welcome in this repository: https://github.com/hasanakcakoca/obsidian-execute-code-plus/issues . For problems that also exist in the original plugin, please consider reporting them to the [original repository](https://github.com/twibiral/obsidian-execute-code/issues) too.
 
 The [open issues](https://github.com/twibiral/obsidian-execute-code/issues) are a good starting point to find something to work on. Some are marked as ["good first issue"](https://github.com/twibiral/obsidian-execute-code/labels/good%20first%20issue) and are easier to solve.
 
