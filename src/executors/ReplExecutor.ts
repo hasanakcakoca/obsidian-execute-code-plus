@@ -74,6 +74,15 @@ export default abstract class ReplExecutor extends AsyncExecutor {
             // Set after clear(), because clear() must not kill the runtime on re-runs.
             outputter.stopHandler = () => { void this.stop(); };
 
+            // Optional time limit (Python only): stop the runtime if the block runs too long.
+            const timeoutMs = this.language === "python" ? (this.settings.pythonTimeoutSeconds ?? 0) * 1000 : 0;
+            const timer = timeoutMs > 0 ? setTimeout(() => {
+                outputter.writeErr(`
+Timed out after ${timeoutMs / 1000} s. The runtime was stopped.
+`);
+                void this.stop();
+            }, timeoutMs) : undefined;
+
             outputter.on("data", (data: string) => {
                 this.process.stdin.write(data);
             });
@@ -88,6 +97,7 @@ export default abstract class ReplExecutor extends AsyncExecutor {
                     this.process.stderr.removeListener("data", writeToStderr);
                     this.process.removeListener("close", resolve);
                     outputter.stopHandler = undefined;
+                    clearTimeout(timer);
                     outputter.write(str);
 
                     resolve();
@@ -102,7 +112,7 @@ export default abstract class ReplExecutor extends AsyncExecutor {
                 );
             }
 
-            this.process.on("close", () => { outputter.stopHandler = undefined; resolve(); });
+            this.process.on("close", () => { outputter.stopHandler = undefined; clearTimeout(timer); resolve(); });
 
             this.process.stdout.on("data", writeToStdout);
             this.process.stderr.on("data", writeToStderr);

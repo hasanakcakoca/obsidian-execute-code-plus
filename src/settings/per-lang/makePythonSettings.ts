@@ -40,5 +40,16 @@ export default (tab: SettingsTab, containerEl: HTMLElement) => {
                 tab.plugin.settings.pythonInteractive = value;
                 await tab.plugin.saveSettings();
             }));
+    new Setting(containerEl)
+        .setName('Python timeout (seconds)')
+        .setDesc('Stops a Python block that runs longer than this. 0 = no limit. In Notebook Mode the runtime is restarted, so variables are lost.')
+        .addText(text => text
+            .setValue("" + tab.plugin.settings.pythonTimeoutSeconds)
+            .onChange(async (value) => {
+                const seconds = Number(value);
+                if (value.trim() === "" || isNaN(seconds) || seconds < 0) return;
+                tab.plugin.settings.pythonTimeoutSeconds = seconds;
+                await tab.plugin.saveSettings();
+            }));
     tab.makeInjectSetting(containerEl, "python");
 }

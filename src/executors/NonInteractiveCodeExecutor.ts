@@ -129,7 +129,17 @@ export default class NonInteractiveCodeExecutor extends Executor {
 			child.stdin.write(data);
 		});
 
+		// Optional time limit (Python only): kill the process tree if the block runs too long.
+		const timeoutMs = this.language === "python" ? (this.settings.pythonTimeoutSeconds ?? 0) * 1000 : 0;
+		const timer = timeoutMs > 0 ? setTimeout(() => {
+			outputter.writeErr(`
+Timed out after ${timeoutMs / 1000} s. The process was stopped.
+`);
+			killWithChildren(child.pid);
+		}, timeoutMs) : undefined;
+
 		child.on('close', (code) => {
+			clearTimeout(timer);
 			if (code !== 0)
 				new Notice("Error!");
 

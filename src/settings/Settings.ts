@@ -67,6 +67,8 @@ export interface ExecutorSettings {
 	pythonPath: string;
 	pythonArgs: string;
 	pythonEmbedPlots: boolean;
+	/** Seconds after which a running Python block is stopped. 0 disables the limit. */
+	pythonTimeoutSeconds: number;
 	pythonFileExtension: string;
 	pythonInject: string;
 	shellPath: string;
@@ -280,6 +282,7 @@ export const DEFAULT_SETTINGS: ExecutorSettings = {
 	pythonPath: "python",
 	pythonArgs: "",
 	pythonEmbedPlots: true,
+	pythonTimeoutSeconds: 0,
 	pythonFileExtension: "py",
 	pythonInject: "",
 	shellPath: "bash",
