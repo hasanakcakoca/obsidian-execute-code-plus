@@ -69,7 +69,7 @@ export default class NonInteractiveCodeExecutor extends Executor {
 						}
 					});
 				} else {
-					child = child_process.spawn(cmd, args, { env: process.env, shell: this.usesShell });
+					child = child_process.spawn(cmd, args, { env: { ...process.env, PYTHONUNBUFFERED: "1" }, shell: this.usesShell });
 					this.handleChildOutput(child, outputter, tempFileName).then(() => {
 						this.tempFileId = undefined; // Reset the file id to use a new file next time
 					});

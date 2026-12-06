@@ -30,7 +30,7 @@ export default abstract class ReplExecutor extends AsyncExecutor {
 
 		// Spawns a new REPL that is used to execute code.
 		// {env: process.env} is used to ensure that the environment variables are passed to the REPL.
-        this.process = spawn(path, args, {env: process.env});
+        this.process = spawn(path, args, {env: {...process.env, PYTHONUNBUFFERED: "1"}});
 
         this.process.on("close", () => {
             this.emit("close");

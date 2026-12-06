@@ -29,7 +29,8 @@ export default class PythonExecutor extends ReplExecutor {
 
 		const args = settings.pythonArgs ? settings.pythonArgs.split(" ") : [];
 
-		args.unshift("-i");
+		// -q: no version/copyright banner (it can arrive in several chunks when unbuffered and leak into the output)
+		args.unshift("-i", "-q");
 		
 		super(settings, settings.pythonPath, args,
 			file, "python");
